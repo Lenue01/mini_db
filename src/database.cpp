@@ -3,6 +3,7 @@
 
 #include "../include/database.h"
 #include "../include/table.h"
+#include "../include/row.h"
 #include <iostream>
 #include <sstream> 
 #include <vector>
@@ -28,24 +29,39 @@ void Database::execute(const std::string& command){
         displayHelp();
     } else if (firstWord == "SELECT"){
         std::cout << "Executing SELECT query: " << command << std::endl;
+    
     }else if (firstWord=="CREATE"){
         std::cout << "Action: CREATE " << std::endl << "object: " << object << std::endl << "object Name: " << objectName << std::endl;
         tables.push_back(Table(objectName));
         std::cout << "Table " << objectName << " created successfully." << std::endl;
+   
     }else if (firstWord=="SHOW"){
         for (const Table& table : tables){
             std::cout << table.getTableName() << std::endl;
         }
 
     }else if(firstWord=="DROP"){
+        for (auto it = tables.begin(); it != tables.end(); ++it){ //iterate through the vector of tables
+            if (it->getTableName() == objectName){ //if the table name matches the object name
+                tables.erase(it); //erase the table from the vector
+                std::cout << "Table " << objectName << " dropped successfully." << std::endl; //print success message
+                return;
+            }
+        }
+    }else if(firstWord=="INSERT"){
         for (auto it = tables.begin(); it != tables.end(); ++it){
             if (it->getTableName() == objectName){
-                tables.erase(it);
-                std::cout << "Table " << objectName << " dropped successfully." << std::endl;
+                std:: vector<std::string> values;
+                while (parser >> objectName){ //parse the rest of the command for values
+                    values.push_back(objectName); //add the values to the vector
+                }
+                it->addRow(Row(values)); //add the row to the table
+                std::cout << "Row inserted successfully into table " << it->getTableName() << std::endl; //print success message
                 return;
             }
         }
     }
+
 }
 
 
