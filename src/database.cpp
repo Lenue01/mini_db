@@ -27,9 +27,6 @@ void Database::execute(const std::string& command){
     
     if (firstWord == "HELP"){
         displayHelp();
-    } else if (firstWord == "SELECT"){
-        std::cout << "Executing SELECT query: " << command << std::endl;
-    
     }else if (firstWord=="CREATE"){
         std::cout << "Action: CREATE " << std::endl << "object: " << object << std::endl << "object Name: " << objectName << std::endl;
         tables.push_back(Table(objectName));
@@ -60,7 +57,21 @@ void Database::execute(const std::string& command){
                 return;
             }
         }
-    }
+    }else if(firstWord=="SELECT"){
+        for (auto it = tables.begin(); it != tables.end(); ++it){
+            if (it->getTableName() == objectName){
+                const std::vector<Row>& rows = it->getRows();
+                for (const Row& row : rows){
+                    const std::vector<std::string>& values = row.getValues();
+                    for (const std::string& value : values){
+                        std::cout << value << " ";
+                    }
+                    std::cout << std::endl;
+                }
+                return;
+            }
+        }
+    };
 
 }
 
